@@ -24,8 +24,8 @@ Suriyan Laohaprapanon and Gaurav Sood
 
 - [appeler/uncertain_names](https://github.com/appeler/uncertain_names) — estimate uncertainty using dropout and conformal prediction
 - [appeler/ethnicolr_v2](https://github.com/appeler/ethnicolr_v2) — Replication materials + ms for name to race models
-- [appeler/graphic_names](https://github.com/appeler/graphic_names) — Infer the gender of person with a particular first name using Google image search and Clarifai
 - [appeler/parsernaam](https://github.com/appeler/parsernaam) — AI name parsing. Predict first or last name using a DL model.
+- [appeler/graphic_names](https://github.com/appeler/graphic_names) — Infer the gender of person with a particular first name using Google image search and Clarifai
 
 _Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
 
