@@ -1,11 +1,32 @@
-## Sound Names: Classify Names Using the Sequence of Sounds 
+# Sound Names
 
-Building on prior [work](https://github.com/appeler/ethnicolr) that classifies names based on the sequence of characters, we create a model that capitalizes on sequence of sounds to classify names.   
+Does converting a written name to an approximate sound help predict the race or ethnicity category recorded in Florida voter data? We use the primary Double Metaphone code for each first and last name. For example, Smith and Smyth both become `SM0`. The experiment uses written names throughout. [Double Metaphone](https://pypi.org/project/Metaphone/)
 
-To capture the phonetic similarity of different names, we first produce sound encodings of names using https://pypi.org/project/Metaphone/#contents
-and then use LSTM on top to test classification accuracy. We find that the accuracy is substantially lower than what we can achieve when we just apply LSTM to the name strings. This suggests that there is some information in the spellings (aside from the sound) and very plausibly that the sound encoding algorithms do not capture the way a name is read completely.
+## Results on held-out names
 
-In the future, we plan to ensemble the two models. 
+| Input | Correct out of 99,998 | Accuracy |
+| --- | ---: | ---: |
+| Most common category | 70,723 | 70.72% |
+| Sound codes | 75,108 | 75.11% |
+| Spelling | 79,653 | 79.65% |
+| Spelling and sound codes | 80,448 | 80.45% |
+
+Replacing spelling with sound codes lost accuracy. Adding the codes to spelling corrected 2,580 errors and introduced 1,785, for 795 more correct predictions (0.80 percentage points). These counts give each evaluation record equal weight.
+
+We took the historical comparison sample from the beginning of the county-ordered February 2017 Florida extract. Of 100,000 sampled records, 99,998 had both names in the prepared file. We tested three logistic regression models using the same five splits. Records with the same normalized first and last name stayed together. Each model learned the vocabulary and weights for two- and three-character sequences on its training names. The four recorded categories were Asian, Hispanic, non-Hispanic Black, and non-Hispanic White. How well the models perform on a different population remains open.
+
+### Reproduce the comparison
+
+Use Python 3.13 and the three-column CSV prepared from the February 2017 Florida voter file, in its original county and row order. The columns are `name_last`, `name_first`, and `race`. [Source data](https://doi.org/10.7910/DVN/UBIG3F) · [CSV preparation script](https://github.com/appeler/ethnicolr/blob/master/scripts/data-acquisition/fl_voter_reg/prepare_fl_data.py)
+
+```sh
+python -m pip install -r analysis/requirements.txt
+python analysis/compare.py /path/to/fl_reg_name_race.csv.gz
+```
+
+## Historical neural-network experiment
+
+The saved sound model reproduces its original test table exactly, matching 147,470 of 200,000 records (73.74%). The later comparison notebook resampled the same underlying file. Of its 100,000 comparison records, 60,055 had been used to fit the sound model. Its reported sound-only accuracy of 56.68% also differs from the 77.25% obtained with the shipped weights and training-time encoding on those records. The notebook imports a prediction function whose implementation and revision are absent from this repository. The held-out comparison above uses newly fitted models.
 
 ### Scripts
 
